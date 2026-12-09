@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+# shellcheck source=../lib/render.sh
+source "$SCRIPT_DIR/../lib/render.sh"
+
+input=""
+output="-"
+env_file=""
+strict=0
+
+while (( $# > 0 )); do
+  case $1 in
+    -e|--env-file)
+      if (( $# < 2 )); then
+        ptpl_die "missing value for $1" || exit 2
+      fi
+      env_file=$2
+      shift 2
+      ;;
+    -o|--output)
+      if (( $# < 2 )); then
+        ptpl_die "missing value for $1" || exit 2
+      fi
+      output=$2
+      shift 2
+      ;;
+    --strict)
+      strict=1
+      shift
+      ;;
+    -h|--help)
+      ptpl_usage
+      exit 0
+      ;;
+    -v|--version)
+      ptpl_version
+      exit 0
+      ;;
+    --)
+      shift
+      break
+      ;;
+    -*)
+      ptpl_die "unknown option: $1" || exit 2
+      ;;
+    *)
+      if [[ -n $input ]]; then
+        ptpl_die "only one input file is supported" || exit 2
+      fi
+      input=$1
+      shift
+      ;;
+  esac
+done
+
+if [[ -z $input && $# -gt 0 ]]; then
+  input=$1
+  shift
+fi
+
+if [[ -z $input ]]; then
+  ptpl_usage >&2
+  exit 2
+fi
+
+if (( $# > 0 )); then
+  ptpl_die "unexpected argument: $1" || exit 2
+fi
+
+if [[ -n $env_file ]]; then
+  if ! ptpl_load_env_file "$env_file"; then
+    exit 1
+  fi
+fi
+
+if ! ptpl_render_file "$input" "$output" "$strict"; then
+  exit 1
+fi
+
+exit 0
