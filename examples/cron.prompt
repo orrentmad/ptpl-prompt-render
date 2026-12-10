@@ -1,0 +1,9 @@
+Cron report for ${PROJECT}
+Job: ${JOB_NAME}
+Schedule: ${SCHEDULE}
+Last status: ${LAST_STATUS}
+Runs in window: ${RUN_COUNT}
+Failures: ${FAILURE_COUNT}
+Owner: ${OWNER}
+
+Reminder: include the failure count in the handoff note.
